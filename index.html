@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Лабораторна робота № 4 — питома теплоємність</title>
+<meta name="claude:search" content="Інтерактивна симуляція лабораторної роботи з фізики для 8 класу: визначення питомої теплоємності металевого тіла методом калориметра. Учень наливає воду, вимірює температуру, опускає гаряче тіло, зважує його на терезах і розраховує результат. Схожа на віртуальну лабораторію.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f6;--grid:#d9e6ea;--ink:#12303b;--mute:#4a6671;--card:#fff;--line:#c3d4da;--teal:#007f95;--tealbg:#d9f0f4;--orange:#c9620f;--glass:#bfe3ee99;--water:#4aa8d8;--table:#dcc6a3;--ok:#1b7f4b;--bad:#b3342b;--metal:#8d98a3;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1f;--grid:#18282f;--ink:#e3eef2;--mute:#9fb6bf;--card:#14252c;--line:#2b414a;--teal:#4cc3d9;--tealbg:#16363f;--orange:#f2a05a;--glass:#5b8da333;--water:#2f86b8;--table:#4a3d2b;--ok:#5fd193;--bad:#ff8a80;--metal:#9aa6b0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1f;--grid:#18282f;--ink:#e3eef2;--mute:#9fb6bf;--card:#14252c;--line:#2b414a;--teal:#4cc3d9;--tealbg:#16363f;--orange:#f2a05a;--glass:#5b8da333;--water:#2f86b8;--table:#4a3d2b;--ok:#5fd193;--bad:#ff8a80;--metal:#9aa6b0;color-scheme:dark}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font:16px/1.5 Onest,system-ui,"Segoe UI",sans-serif;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+header{padding:22px 20px 8px;max-width:1180px;margin:auto;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.01em;color:var(--teal)}
+header p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+h2{font-size:19px;margin:0 0 8px}
+main{max-width:1180px;margin:auto;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stage{padding:8px}
+svg{width:100%;height:auto;display:block}
+.rd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px 2px;font-weight:600}
+.msg{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--teal);background:var(--tealbg);border-radius:4px;min-height:44px}
+.msg.bad{border-color:var(--bad)}.msg.ok{border-color:var(--ok)}
+ol.steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.steps li{font-size:12.5px;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
+.steps .done{background:var(--teal);border-color:var(--teal);color:var(--card)}
+.steps .cur{border-color:var(--orange);color:var(--orange);font-weight:600}
+label{display:block;margin:10px 0;font-size:15px}
+select,input[type=text],input:not([type]),textarea{width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:110px}
+input[type=range]{width:100%}
+.chk{display:flex;gap:8px;align-items:flex-start}.chk input{margin-top:5px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--teal);color:var(--card);border:0;border-radius:6px;padding:9px 14px;font-weight:600;margin:6px 6px 0 0}
+.btn.alt{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.ws{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.w{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:5px;padding:4px 8px;font-size:13px}
+.w.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.full{grid-column:1/-1}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;text-align:center;font-size:14px}
+th,td{border:1px solid var(--teal);padding:5px 4px}
+th{font-weight:600}
+td.f{color:var(--ok);font-weight:600}
+.ref{font-size:13px;min-width:0;width:auto;margin:8px 0}
+.ref td,.ref th{border-color:var(--line);padding:3px 8px}
+details{margin:0 0 0}summary{cursor:pointer;font-weight:600;color:var(--orange)}
+.formula{font-family:Georgia,serif;font-size:17px;margin:6px 0}
+.note{border:2px solid var(--orange);border-radius:8px;padding:10px 12px;margin-top:10px}
+.glass{fill:var(--glass);stroke:var(--mute);stroke-width:1.5}
+#bd,#th{transition:transform .9s ease}
+.bub{animation:rise 2.2s linear infinite}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-70px);opacity:0}}
+@media (max-width:880px){main{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#bd,#th{transition:none}.bub{animation:none}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1>Лабораторна робота № 4</h1>
+<p><b>Тема:</b> визначення питомої теплоємності речовини. <b>Мета:</b> визначити питому теплоємність речовини у твердому стані.</p>
+</div>
+<button class="btn alt" onclick="init()">Почати спочатку</button>
+</header>
+<main>
+<section class="card stage" aria-label="Лабораторний стіл">
+<svg id="scene" viewBox="0 0 640 340" role="img" aria-label="Мірний циліндр, калориметр, термометр і чайник з водою, що кипить">
+<rect y="300" width="640" height="40" fill="var(--table)"/>
+<rect x="190" y="312" width="220" height="18" rx="3" fill="#fff" opacity=".85"/>
+<text x="300" y="325" text-anchor="middle" font-size="10" fill="#666">серветка</text>
+<rect x="70" y="60" width="46" height="240" rx="3" class="glass"/>
+<rect id="cw" x="71" y="300" width="44" height="0" fill="var(--water)" opacity=".8"/>
+<g id="ct" stroke="var(--ink)" stroke-width=".9" font-size="9" fill="var(--ink)"></g>
+<rect x="58" y="298" width="70" height="5" rx="2" fill="var(--mute)"/>
+<text x="93" y="50" text-anchor="middle" font-size="12" fill="var(--mute)">мірний циліндр</text>
+<rect x="240" y="190" width="120" height="110" rx="6" class="glass"/>
+<rect id="kw" x="242" y="298" width="116" height="0" fill="var(--water)" opacity=".8"/>
+<text x="300" y="180" text-anchor="middle" font-size="12" fill="var(--mute)">калориметр</text>
+<rect x="470" y="150" width="110" height="150" rx="14" class="glass"/>
+<rect x="472" y="190" width="106" height="108" rx="10" fill="var(--water)" opacity=".7"/>
+<path d="M580 175 q35 0 35 35 q0 30 -35 30" fill="none" stroke="var(--mute)" stroke-width="5"/>
+<circle class="bub" cx="500" cy="285" r="4" fill="#fff"/><circle class="bub" cx="530" cy="290" r="3" fill="#fff" style="animation-delay:.7s"/><circle class="bub" cx="555" cy="288" r="4" fill="#fff" style="animation-delay:1.4s"/>
+<text x="525" y="140" text-anchor="middle" font-size="12" fill="var(--mute)">чайник, 100 °C</text>
+<g id="bd" style="transform:translate(525px,225px);opacity:0"><line id="thr" x1="0" y1="-125" x2="0" y2="-14" stroke="var(--ink)" stroke-width="1.5"/><rect x="-14" y="-14" width="28" height="28" rx="5" fill="var(--metal)" stroke="var(--ink)"/></g>
+<g id="th" style="transform:translate(200px,322px) rotate(-90deg)">
+<rect x="-6" y="-10" width="12" height="200" rx="6" class="glass"/>
+<rect id="hg" x="-2.5" y="190" width="5" height="0" fill="#d33"/>
+<circle cx="0" cy="190" r="9" fill="#d33"/>
+<g id="tt" stroke="var(--ink)" stroke-width=".7" font-size="8" fill="var(--ink)"></g>
+</g>
+</svg>
+<svg id="bal" viewBox="0 0 640 340" style="display:none" role="img" aria-label="Терези з важками">
+<rect y="300" width="640" height="40" fill="var(--table)"/>
+<rect x="250" y="296" width="140" height="14" rx="4" fill="var(--mute)"/>
+<rect x="312" y="108" width="16" height="190" fill="var(--mute)"/>
+<g id="bm" style="transform:translate(320px,110px);transition:transform .5s"><line x1="-200" x2="200" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/></g>
+<g id="pl" style="transition:transform .5s"><line x1="0" y1="0" x2="-48" y2="72" stroke="var(--ink)"/><line x1="0" y1="0" x2="48" y2="72" stroke="var(--ink)"/><rect x="-55" y="72" width="110" height="6" rx="3" fill="var(--ink)"/><rect x="-16" y="40" width="32" height="32" rx="6" fill="var(--metal)" stroke="var(--ink)"/></g>
+<g id="pr" style="transition:transform .5s"><line x1="0" y1="0" x2="-48" y2="72" stroke="var(--ink)"/><line x1="0" y1="0" x2="48" y2="72" stroke="var(--ink)"/><rect x="-55" y="72" width="110" height="6" rx="3" fill="var(--ink)"/><g id="wg"></g></g>
+<text x="120" y="330" text-anchor="middle" font-size="12" fill="var(--ink)">тіло</text><text x="520" y="330" text-anchor="middle" font-size="12" fill="var(--ink)">важки</text>
+</svg>
+<div class="rd"><span id="rd">Термометр: на серветці</span></div>
+<div class="msg" id="msg" role="status" aria-live="polite">Прочитайте правила безпеки та дайте відповіді на запитання.</div>
+</section>
+<aside class="card">
+<ol class="steps" id="steps"></ol>
+<div id="ctl"></div>
+<details style="margin-top:14px"><summary>Теоретичні відомості</summary>
+<p>Гаряче тіло опускають у калориметр з холодною водою. Теплоємністю термометра й калориметра нехтуємо, тому <i>Q</i><sub>тіла</sub> = <i>Q</i><sub>води</sub>:</p>
+<div class="formula"><i>c</i><sub>тіла</sub> = <i>c</i><sub>води</sub><i>m</i><sub>води</sub>(<i>t</i> − <i>t</i><sub>0 води</sub>) / <i>m</i><sub>тіла</sub>(<i>t</i><sub>0 тіла</sub> − <i>t</i>)</div>
+<p><i>t</i> — температура води й тіла після встановлення теплової рівноваги.</p></details>
+</aside>
+<section class="card tw full" aria-label="Таблиця результатів">
+<table>
+<tr><th colspan="5">Вода</th><th colspan="4">Тверде тіло</th></tr>
+<tr><th><i>t</i><sub>0 води</sub>, °C</th><th><i>t</i>, °C</th><th><i>V</i><sub>води</sub>, м³</th><th><i>m</i><sub>води</sub>, кг</th><th><i>c</i><sub>води</sub>, Дж/(кг·°C)</th><th><i>t</i><sub>0 тіла</sub>, °C</th><th><i>t</i>, °C</th><th><i>m</i><sub>тіла</sub>, кг</th><th><i>c</i><sub>тіла</sub>, Дж/(кг·°C)</th></tr>
+<tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+<tr><td id="c1">&nbsp;</td><td id="c2"></td><td id="c3"></td><td id="c4"></td><td id="c5"></td><td id="c6"></td><td id="c7"></td><td id="c8"></td><td id="c9"></td></tr>
+</table>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const METALS=[{n:'алюміній',c:920},{n:'сталь',c:500},{n:'мідь',c:400},{n:'латунь',c:380},{n:'олово',c:230},{n:'свинець',c:140}];
+const WT=[1000,500,200,200,100,50,20,20,10,5,2,2,1];
+const NAMES=['Підготовка','Вода в циліндр','Вода в калориметр','Гаряче тіло','Рівновага','Термометр','Зважування','Обчислення','Висновок'];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S,rec,placed,busy=false;
+const fmt=(x,d=1)=>x.toFixed(d).replace('.',',');
+const num=s=>parseFloat(String(s).replace(',','.'));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function tween(a,b,ms,f,done){if(!ms||RM){f(b);done&&done();return}const t0=performance.now();(function s(t){let p=Math.min(1,(t-t0)/ms);p=p*(2-p);f(a+(b-a)*p);p<1?requestAnimationFrame(s):done&&done()})(t0)}
+function say(t,k){const m=$('msg');m.textContent=t;m.className='msg '+(k||'')}
+function setC(i,t){const c=$('c'+i);c.textContent=t;c.className='f'}
+function setCyl(V){$('cw').setAttribute('y',300-V*1.2);$('cw').setAttribute('height',V*1.2)}
+function setCal(V){$('kw').setAttribute('y',298-V*.55);$('kw').setAttribute('height',V*.55)}
+function setTh(T){const y=Math.max(-8,Math.min(190,175-(T-15)*6));$('hg').setAttribute('y',y);$('hg').setAttribute('height',190-y);$('rd').textContent='Термометр: '+fmt(Math.round(T*2)/2)+' °C'}
+function placeTh(p){const t=$('th');t.style.opacity=1;t.style.transform=p=='cal'?'translate(268px,100px)':'translate(200px,322px) rotate(-90deg)';if(p=='hide'){t.style.opacity=0;$('rd').textContent='Термометр: у футлярі'}if(p=='napkin')$('rd').textContent='Термометр: на серветці'}
+function view(b){$('scene').style.display=b?'none':'';$('bal').style.display=b?'':'none'}
+function teq(){const mw=S.V/1000,M=S.mb/10000,C=4200*mw+43;return(C*S.room+S.m.c*M*98.7)/(C+S.m.c*M)-.3}
+function init(){
+ S={step:0,V:0,mb:Math.round(rnd(800,1300)),m:METALS[Math.floor(Math.random()*METALS.length)],room:rnd(20,23.5),T:0,k:0,p:1,tries:0};
+ rec={};placed=WT.map(()=>false);
+ for(let i=1;i<=9;i++){$('c'+i).textContent='';$('c'+i).className=''}
+ setCyl(0);setCal(0);view(false);placeTh('napkin');$('bd').style.transition='none';$('bd').style.transform='translate(525px,225px)';$('bd').style.opacity=0;$('thr').style.opacity=1;setTimeout(()=>$('bd').style.transition='',50);
+ say('Прочитайте правила безпеки та дайте відповіді на запитання.');render();
+}
+function render(){
+ $('steps').innerHTML=NAMES.map((n,i)=>`<li class="${i<S.step?'done':i==S.step?'cur':''}">${n}</li>`).join('');
+ $('ctl').innerHTML=[s0,s1,s2,s3,s4,s5,s6,s7,s8][S.step]();
+ if(S.step==1)$('sl').value=S.V;
+ if(S.step==6&&S.bodyOut)updBal();
+}
+function go(n){S.step=n;render()}
+function s0(){return`<h2>Підготовка до експерименту</h2>
+<label class="chk"><input type="checkbox" id="safe"><span>Я прочитав(-ла) правила безпеки: кипляче тіло беру лише за нитку, не нахиляюся над чайником, термометром не помішую.</span></label>
+<label>Питома теплоємність речовини — це
+<select id="q1"><option value="">— оберіть —<option value="a">маса речовини, яку можна нагріти на 1 °C<option value="b">кількість теплоти, потрібна, щоб нагріти 1 кг речовини на 1 °C<option value="c">температура, до якої нагрівається речовина<option value="d">кількість теплоти, яку виділяє 1 кг палива</select></label>
+<label>Ціна поділки мірного циліндра (дивіться шкалу), мл
+<select id="q2"><option value="">— оберіть —<option>1<option>2<option>5<option>10</select></label>
+<p style="margin:10px 0 0">Збільшена шкала термометра:</p>${zoomTh()}<label>Ціна поділки термометра, °C
+<select id="q3"><option value="">— оберіть —<option>0,5<option>1<option>2<option>5</select></label>
+<button class="btn" onclick="start()">Почати експеримент</button>`}
+function zoomTh(){let t='';for(let T=20;T<=30;T++){const x=20+(T-20)*26,l=T%5==0?16:9;t+=`<line x1="${x}" x2="${x}" y1="26" y2="${26+l}"/>`+(T%5==0?`<text x="${x}" y="58" text-anchor="middle" stroke="none" font-size="13">${T}</text>`:'')}return`<svg viewBox="0 0 300 66" role="img" aria-label="Збільшена шкала термометра від 20 до 30 градусів" style="max-width:340px"><rect x="6" y="6" width="288" height="18" rx="9" class="glass"/><rect x="10" y="12" width="150" height="6" rx="3" fill="#d33"/><g stroke="var(--ink)" stroke-width="1.2" fill="var(--ink)">${t}</g></svg>`}
+function start(){
+ if(!$('safe').checked)return say('Спершу підтвердьте, що прочитали правила безпеки.','bad');
+ if($('q1').value!='b')return say('Згадайте: питома теплоємність стосується 1 кг речовини і зміни температури на 1 °C.','bad');
+ if($('q2').value!='5')return say('Ціна поділки = (різниця сусідніх підписаних значень) ÷ (кількість поділок між ними). Порахуйте ще раз.','bad');
+ if($('q3').value!='1')return say('Порахуйте поділки між двома підписаними значеннями на термометрі.','bad');
+ say('Усе вірно. Переходимо до експерименту.','ok');go(1)}
+function s1(){return`<h2>1. Налийте воду в мірний циліндр</h2>
+<p>Налийте 100–150 мл води повзунком, потім зніміть показ за нижнім краєм меніска й запишіть його.</p>
+<input type="range" id="sl" min="0" max="200" value="0" oninput="S.V=+this.value;setCyl(S.V)" aria-label="Налити води">
+<label>V води, мл<input id="vin" inputmode="decimal"></label>
+<button class="btn" onclick="recV()">Записати V</button>`}
+function recV(){
+ const v=num($('vin').value);
+ if(isNaN(v))return say('Введіть число.','bad');
+ if(S.V<100||S.V>150)return say('За інструкцією потрібно 100–150 мл води.','bad');
+ if(Math.abs(v-S.V)>2)return say('Показ не збігається зі шкалою. Ціна поділки 5 мл; дивіться на нижній край меніска.','bad');
+ rec.V=S.V;setC(3,fmt(S.V/100,2)+'·10⁻⁴');say('Об’єм записано до таблиці.','ok');go(2)}
+function s2(){return S.poured?`<h2>2. Початкова температура води</h2><p>Термометр у калориметрі. Зніміть показ термометра.</p><button class="btn" onclick="recT0()">Записати t₀ води</button>`
+:`<h2>2. Перелийте воду в калориметр</h2><button class="btn" onclick="pour()">Перелити воду в калориметр</button>`}
+function pour(){const V=S.V;tween(V,0,900,setCyl);tween(0,V,900,setCal,()=>{S.poured=true;placeTh('cal');S.T=S.room;setTh(S.T);say('Термометр опущено у воду. Зачекайте, поки показ стане сталим.');render()})}
+function recT0(){rec.t0=Math.round(S.room*2)/2;setC(1,fmt(rec.t0));say('t₀ води записано.','ok');go(3)}
+function s3(){
+ if(!S.out)return`<h2>3. Підготуйте калориметр</h2><button class="btn" onclick="outTh()">Вийняти термометр і покласти на серветку</button>`;
+ return`<h2>3. Гаряче тіло</h2><p>Учитель дістає тіло з кип’ячої води за нитку. Опустіть його в калориметр.</p><button class="btn" onclick="putBody()">Покласти тіло в калориметр</button>`}
+function outTh(){placeTh('napkin');S.out=true;const b=$('bd');b.style.opacity=1;say('Тіло нагрілося в кип’ячій воді — його температура близько 100 °C. Будьте обережні!');render()}
+function putBody(){$('bd').style.transform='translate(325px,268px)';$('thr').style.opacity=0;say('Тіло в калориметрі.','ok');setTimeout(()=>go(4),950)}
+function s4(){
+ if(!S.back)return`<h2>4. Теплова рівновага</h2><button class="btn" onclick="backTh()">Повернути термометр у калориметр</button>`;
+ return`<h2>4. Помішуйте воду</h2><p>Обережно помішуйте мішалкою й стежте за температурою. Коли показ перестане змінюватися — запишіть t.</p>
+<button class="btn" onclick="stir()">Помішати</button><button class="btn alt" onclick="recT()">Записати t</button><p>Помішувань: <b id="kc">${S.k}</b></p>`}
+function backTh(){placeTh('cal');S.T=S.room;setTh(S.T);S.back=true;render()}
+function stir(){
+ if(busy)return;busy=true;S.k++;$('kc').textContent=S.k;
+ const e=teq(),from=S.T;let to=S.room+(e-S.room)*(1-Math.pow(.55,S.k));
+ S.stable=Math.abs(to-e)<.15;if(S.stable)to=e;
+ tween(from,to,700,v=>{S.T=v;setTh(v)},()=>{busy=false;S.T=to;say(S.stable?'Показ термометра більше не змінюється — теплова рівновага встановилась.':'Температура ще зростає. Продовжуйте обережно помішувати.',S.stable?'ok':'')})}
+function recT(){
+ if(!S.stable)return say('Теплової рівноваги ще немає: температура досі змінюється.','bad');
+ rec.t=Math.round(S.T*2)/2;setC(2,fmt(rec.t));setC(7,fmt(rec.t));say('Кінцеву температуру записано.','ok');go(5)}
+function s5(){return`<h2>5. Приберіть термометр</h2><button class="btn" onclick="putAway()">Вийняти, висушити серветкою, покласти у футляр</button>`}
+function putAway(){placeTh('hide');go(6)}
+function s6(){
+ if(!S.bodyOut)return`<h2>6. Вийміть тіло</h2><button class="btn" onclick="outBody()">Вийняти тіло й висушити серветкою</button>`;
+ return`<h2>6. Зважте тіло</h2><p>Додавайте й знімайте важки, доки терези не зрівноважаться.</p>
+<div class="ws">${WT.map((w,i)=>`<button class="w${placed[i]?' on':''}" id="w${i}" aria-pressed="${placed[i]}" onclick="tg(${i})">${w>=10?w/10+' г':w*100+' мг'}</button>`).join('')}</div>
+<p>Маса важків: <b id="sumw"></b> · <span id="bst"></span></p><button class="btn" id="rm" onclick="recM()" disabled>Записати m тіла</button>`}
+function outBody(){$('bd').style.opacity=0;S.bodyOut=true;view(true);say('Тіло на лівій шальці терезів.');render()}
+function tg(i){placed[i]=!placed[i];$('w'+i).classList.toggle('on',placed[i]);$('w'+i).setAttribute('aria-pressed',placed[i]);updBal()}
+function updBal(){
+ const sum=placed.reduce((s,p,i)=>s+(p?WT[i]:0),0),d=S.mb-sum,a=-Math.max(-9,Math.min(9,d*.6)),r=a*Math.PI/180,dx=200*Math.cos(r),dy=200*Math.sin(r);
+ $('bm').style.transform=`translate(320px,110px) rotate(${a}deg)`;
+ $('pl').style.transform=`translate(${320-dx}px,${110-dy}px)`;$('pr').style.transform=`translate(${320+dx}px,${110+dy}px)`;
+ $('wg').innerHTML=placed.map((p,i)=>p?`<rect x="${-42+i*6}" y="58" width="14" height="14" rx="2" fill="var(--orange)"/>`:'').join('');
+ $('sumw').textContent=fmt(sum/10,1)+' г';
+ $('bst').textContent=d==0?'терези в рівновазі':d>0?'тіло важче':'важки важчі';
+ $('rm').disabled=d!=0}
+function recM(){rec.mb=S.mb/10000;setC(8,fmt(rec.mb,4));view(false);say('Масу тіла записано.','ok');go(7)}
+const REF=`<table class="ref"><tr><th>Речовина</th><th>c, Дж/(кг·°C)</th></tr><tr><td>вода</td><td>4200</td></tr>${METALS.map(m=>`<tr><td>${m.n}</td><td>${m.c}</td></tr>`).join('')}</table>`;
+function s7(){
+ const p=S.p;
+ if(p==1)return`<h2>Опрацювання: маса води</h2><p><i>m</i> = ρ·<i>V</i>, ρ води = 1000 кг/м³, <i>V</i> у м³.</p><label>m води, кг<input id="a1" inputmode="decimal"></label><button class="btn" onclick="ck1()">Перевірити</button>`;
+ if(p==2)return`<h2>Опрацювання: стовпчики 5 і 6</h2><p>Скористайтеся таблицею питомих теплоємностей. Яка початкова температура тіла?</p>${REF}<label>c води, Дж/(кг·°C)<input id="a1" inputmode="decimal"></label><label>t₀ тіла, °C<input id="a2" inputmode="decimal"></label><button class="btn" onclick="ck2()">Перевірити</button>`;
+ if(p==3)return`<h2>Опрацювання: питома теплоємність тіла</h2><div class="formula"><i>c</i> = <i>c</i><sub>води</sub><i>m</i><sub>води</sub>(<i>t</i> − <i>t</i><sub>0 води</sub>) / <i>m</i><sub>тіла</sub>(<i>t</i><sub>0 тіла</sub> − <i>t</i>)</div><label>c тіла, Дж/(кг·°C)<input id="a1" inputmode="decimal"></label><button class="btn" onclick="ck3()">Перевірити</button>`;
+ return`<h2>З якого металу тіло?</h2>${REF}<label>Тіло виготовлене з<select id="a1"><option value="">— оберіть —${METALS.map((m,i)=>`<option value="${i}">${m.n}`).join('')}</select></label><button class="btn" onclick="ck4()">Перевірити</button>`}
+function ck1(){const v=num($('a1').value),e=rec.V/1000;if(isNaN(v))return say('Введіть число.','bad');if(Math.abs(v-e)/e>.01)return say('Не збігається. Переведіть V у м³ (1 мл = 10⁻⁶ м³) і помножте на густину.','bad');rec.mw=e;setC(4,fmt(e,3));say('Маса води вірна.','ok');S.p=2;render()}
+function ck2(){const a=num($('a1').value),b=num($('a2').value);if(isNaN(a)||isNaN(b))return say('Введіть обидва числа.','bad');if(a<4180||a>4200)return say('c води знайдіть у таблиці.','bad');if(b<98||b>100)return say('Тіло нагрівали в кип’ячій воді. Яка її температура?','bad');rec.cw=4200;rec.tb=100;setC(5,'4200');setC(6,'100');say('Стовпчики 5 і 6 заповнено.','ok');S.p=3;render()}
+function ck3(){
+ const v=num($('a1').value),e=rec.cw*rec.mw*(rec.t-rec.t0)/(rec.mb*(rec.tb-rec.t));
+ if(isNaN(v))return say('Введіть число.','bad');
+ if(Math.abs(v-e)/e>.03){S.tries++;return say(S.tries>1?`Перевірте різниці температур: t − t₀ води = ${fmt(rec.t-rec.t0)} °C, t₀ тіла − t = ${fmt(rec.tb-rec.t)} °C.`:'Результат відрізняється від розрахунку за формулою. Перевірте підстановку та одиниці.','bad')}
+ S.c=v;setC(9,fmt(v,0));say('Питому теплоємність обчислено.','ok');S.p=4;render()}
+function ck4(){
+ const i=$('a1').value;if(i==='')return say('Оберіть метал.','bad');
+ const near=METALS.reduce((a,m)=>Math.abs(m.c-S.c)<Math.abs(a.c-S.c)?m:a);
+ if(METALS[i]===S.m||METALS[i]===near){say('Вибір обґрунтований: значення найближче до табличного.','ok');S.pick=METALS[i];go(8)}
+ else say('Порівняйте ваше c з таблицею: яке значення найближче?','bad')}
+function s8(){
+ const err=Math.abs(S.c-S.m.c)/S.m.c*100;
+ return`<h2>Аналіз результатів</h2>
+<div class="note">Ваше <i>c</i> = <b>${fmt(S.c,0)}</b> Дж/(кг·°C). Ваш вибір: <b>${S.pick.n}</b>. Для самоперевірки: тіло було виготовлене з металу «${S.m.n}» (${S.m.c}), відхилення ≈ ${fmt(err,0)} %. Мідь і латунь мають близькі значення, тому їх легко сплутати.</div>
+<label>Висновок: а) яку величину визначали; б) який результат отримали; в) що вплинуло на точність<textarea id="cn"></textarea></label>
+<button class="btn alt" onclick="sample()">Показати зразок</button>
+<label>Творче завдання: запропонуйте спосіб визначення питомої теплоємності рідини й запишіть план експерименту<textarea id="cr"></textarea></label>
+<button class="btn alt" onclick="idea()">Підказка</button>
+<button class="btn" onclick="init()">Нове тіло, нова спроба</button>`}
+function sample(){$('cn').value=`а) Я визначав(-ла) питому теплоємність речовини у твердому стані.\nб) Отримано c = ${fmt(S.c,0)} Дж/(кг·°C); за таблицею це найближче до металу «${S.pick.n}».\nв) На точність вплинули: частина теплоти йде на нагрівання калориметра й термометра; тіло трохи остигає на повітрі під час перенесення; краплі гарячої води потрапляють у калориметр; є теплообмін із довкіллям; ціна поділки термометра 1 °C обмежує точність вимірювань.`}
+function idea(){$('cr').value='Тіло з відомою питомою теплоємністю нагріти в кип’ячій воді й опустити в калориметр із виміряною масою досліджуваної рідини. Виміряти початкову та кінцеву температури й масу тіла та рідини. Тоді c рідини = c тіла·m тіла·(t₀ тіла − t) / (m рідини·(t − t₀ рідини)).'}
+(function(){let c='',t='';
+for(let v=0;v<=200;v+=5){const y=300-v*1.2,l=v%20==0?14:v%10==0?10:6;c+=`<line x1="${116-l}" x2="116" y1="${y}" y2="${y}"/>`;if(v%20==0)c+=`<text x="120" y="${y+3}" stroke="none">${v}</text>`}
+for(let T=15;T<=45;T++){const y=175-(T-15)*6,l=T%5==0?8:4;t+=`<line x1="7" x2="${7+l}" y1="${y}" y2="${y}"/>`;if(T%5==0)t+=`<text x="17" y="${y+3}" stroke="none" transform="rotate(0)">${T}</text>`}
+$('ct').innerHTML=c;$('tt').innerHTML=t})();
+init();
+</script>
+</body>
+</html>
